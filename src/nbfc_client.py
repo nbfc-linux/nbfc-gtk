@@ -53,7 +53,20 @@ class NbfcClient:
 
                 - If the client command returns a non-zero exit code.
                   The exception's text is the output written to STDERR.
+
+                - If a root-required command could not be executed by the
+                  root worker (see `root_worker.py`).
         """
+
+        # Root-required commands are brokered by the root worker when the
+        # application itself runs unprivileged.
+        if os.geteuid() != 0 and args and args[0] in ROOT_NBFC_SUBCOMMANDS:
+            exit_code, stdout, stderr = get_root_worker().run_nbfc(args)
+
+            if exit_code != 0:
+                raise NbfcClientError(stderr.rstrip())
+
+            return stdout.rstrip()
 
         command = ['nbfc'] + args
 
@@ -404,6 +417,14 @@ class NbfcClient:
                 return json.load(fh)
         except FileNotFoundError:
             return {}
+        except PermissionError:
+            # The configuration file may not be readable unprivileged; let the
+            # root worker read it instead.
+            if os.geteuid() != 0:
+                content = get_root_worker().read_config()
+                return json.loads(content) if content else {}
+
+            raise
 
     def set_service_config(self, config):
         """
@@ -422,10 +443,19 @@ class NbfcClient:
 
             TypeError:
                 If `config` could not be serialized to JSON.
+
+            NbfcClientError:
+                If a root-required write could not be executed by the root
+                worker (see `root_worker.py`).
         """
 
-        with open(self.config_file, 'w', encoding='UTF-8') as fh:
-            json.dump(config, fh, indent=1)
+        data = json.dumps(config, indent=1)
+
+        if os.geteuid() == 0:
+            with open(self.config_file, 'w', encoding='UTF-8') as fh:
+                fh.write(data)
+        else:
+            get_root_worker().write_config(data)
 
     def get_model_configuration_file(self):
         """

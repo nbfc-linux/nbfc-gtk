@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 import os
+import sys
 import argparse
 import threading
 
@@ -11,6 +12,7 @@ from gi.repository import Gtk, GLib, GObject, Gio
 #include errors.py
 #include version.py
 #include nbfc_client.py
+#include root_worker.py
 #include subprocess_worker.py
 #include common.py
 #include gtk_common.py
@@ -60,7 +62,7 @@ class Globals(GObject.GObject):
         GLib.idle_add(self.emit, "restart_service", read_only)
 
 GLOBALS = Globals()
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 REQUIRED_NBFC_VERSION = '0.4.0'
 GITHUB_URL = 'https://github.com/nbfc-linux/nbfc-linux'
 
@@ -83,6 +85,10 @@ argp = argparse.ArgumentParser(
     description='Gtk-based GUI for NBFC-Linux')
 
 argp.add_argument('--version', action='version', version=f'%(prog)s {VERSION}')
+
+# Hidden: internal mode used by the root worker (see root_worker.py)
+argp.add_argument('--root-worker', action='store_true', help=argparse.SUPPRESS)
+argp.add_argument('--worker-socket', help=argparse.SUPPRESS)
 
 grp = argp.add_argument_group(title='Widgets')
 
@@ -111,6 +117,10 @@ grp.add_argument('--update',
     dest='widget', action='store_const', const='update')
 
 opts = argp.parse_args()
+
+if opts.root_worker:
+    root_worker_main(opts.worker_socket)
+    sys.exit(0)
 
 class App(Gtk.Application):
     def __init__(self):

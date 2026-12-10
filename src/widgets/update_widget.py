@@ -53,12 +53,7 @@ class UpdateWidget(Gtk.Box):
         # Init code
         # =====================================================================
 
-        if GLOBALS.is_root:
-            self.error_label.set_visible(False)
-        else:
-            self.error_label.set_visible(True)
-            self.error_label.set_text("You cannot update the configurations because you are not root")
-            self.update_button.set_sensitive(False)
+        self.error_label.set_visible(False)
 
     # =========================================================================
     # Widget start / stop
@@ -85,7 +80,10 @@ class UpdateWidget(Gtk.Box):
 
         # We need to attach the worker thread to the class instance
         # because it would get destroyed otherwise
-        self.worker = SubprocessWorker(['nbfc', 'update'])
+        if GLOBALS.is_root:
+            self.worker = SubprocessWorker(['nbfc', 'update'])
+        else:
+            self.worker = RootWorkerCommand(['nbfc', 'update'])
         self.worker.connect("output_line", self.handle_output)
         self.worker.connect("error_line", self.handle_output)
         self.worker.connect("finished", self.command_finished)

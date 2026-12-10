@@ -7,6 +7,7 @@ nbfc-gtk.py: \
 	src/main.py \
 	src/errors.py \
 	src/nbfc_client.py \
+	src/root_worker.py \
 	src/subprocess_worker.py \
 	src/gtk_common.py \
 	src/common.py \

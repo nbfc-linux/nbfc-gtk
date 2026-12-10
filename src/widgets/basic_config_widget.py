@@ -192,16 +192,14 @@ class BasicConfigCoreWidget(Gtk.Box):
             model = GLOBALS.nbfc_client.get_model_name()
             self.model_name_label.set_markup(f"<b>{model}</b>")
         except:
-            self.model_name_label.set_markupText("<b>Could not get model name</b>")
+            self.model_name_label.set_markup("<b>Could not get model name</b>")
 
     # =========================================================================
     # Helper functions
     # =========================================================================
 
     def update_apply_buttons(self, *_):
-        if not GLOBALS.is_root:
-            self.apply_buttons_widget.disable(CANNOT_CONFIGURE_MSG)
-        elif not self.selected_config_input.get_text():
+        if not self.selected_config_input.get_text():
             self.apply_buttons_widget.disable("No model configuration selected")
         else:
             self.apply_buttons_widget.enable()

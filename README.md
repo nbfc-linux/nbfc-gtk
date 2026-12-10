@@ -31,7 +31,15 @@ Installation
 Usage
 -----
 
-For **configuring** and **starting** the NBFC service, run `sudo nbfc-gtk`.
+Run `nbfc-gtk` as a normal user. Actions that require root privileges
+(starting/stopping the service, saving the configuration, updating model
+configurations) are carried out by a privileged helper process that is started
+once via `pkexec`, so you only need to enter your password the first time you
+trigger such an action.
+
+This requires `polkit` and a running Polkit authentication agent in your
+desktop session. If authentication fails, install your distribution's Polkit
+agent (e.g. `polkit-gnome`), or as a fallback run `sudo nbfc-gtk`.
 
 For **controlling** the fans, no root privileges are needed.
 

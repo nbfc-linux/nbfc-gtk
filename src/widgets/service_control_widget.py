@@ -118,15 +118,6 @@ class ServiceControlWidget(Gtk.Box):
             self.start_button.set_sensitive(True)
             self.stop_button.set_sensitive(False)
 
-        if not GLOBALS.is_root:
-            self.read_only_checkbox.set_sensitive(False)
-            self.start_button.set_sensitive(False)
-            self.stop_button.set_sensitive(False)
-            self.message.set_visible(True)
-            self.message.set_text(CANNOT_CONTROL_MSG)
-        else:
-            self.message.set_visible(False)
-
         return True
 
     def call_with_log(self, args):
@@ -134,7 +125,10 @@ class ServiceControlWidget(Gtk.Box):
 
         # We need to attach the worker thread to the class instance
         # because it would get destroyed otherwise
-        self.worker = SubprocessWorker(args)
+        if GLOBALS.is_root:
+            self.worker = SubprocessWorker(args)
+        else:
+            self.worker = RootWorkerCommand(args)
         self.worker.connect("output_line", self.handle_output)
         self.worker.connect("error_line", self.handle_output)
         self.worker.start()
