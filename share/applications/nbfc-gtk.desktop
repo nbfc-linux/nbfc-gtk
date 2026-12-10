@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=NBFC GTK
+Comment=GTK-based GUI for NBFC-Linux fan control
+Exec=nbfc-gtk
+Icon=nbfc-gtk
+Terminal=false
+Type=Application
+Categories=System;Hardware;Settings;
+StartupNotify=false

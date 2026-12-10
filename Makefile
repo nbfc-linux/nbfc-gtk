@@ -1,4 +1,5 @@
 bindir = /usr/bin
+datadir = /usr/share
 
 all: nbfc-gtk.py
 
@@ -32,9 +33,13 @@ pkgbuilds/nbfc-gtk/PKGBUILD: .force
 
 install:
 	install -Dm 755 nbfc-gtk.py $(DESTDIR)$(bindir)/nbfc-gtk
+	install -Dm 644 share/applications/nbfc-gtk.desktop $(DESTDIR)$(datadir)/applications/nbfc-gtk.desktop
+	install -Dm 644 share/icons/hicolor/256x256/apps/nbfc-gtk.png $(DESTDIR)$(datadir)/icons/hicolor/256x256/apps/nbfc-gtk.png
 
 uninstall:
 	rm -f $(DESTDIR)$(bindir)/nbfc-gtk
+	rm -f $(DESTDIR)$(datadir)/applications/nbfc-gtk.desktop
+	rm -f $(DESTDIR)$(datadir)/icons/hicolor/256x256/apps/nbfc-gtk.png
 	
 clean:
 	rm -rf __pycache__
