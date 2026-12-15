@@ -2,7 +2,7 @@
 
 pkgname=nbfc-gtk-git
 _pkgname=nbfc-gtk
-pkgver=0.2.0
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)"
 arch=('any')
@@ -16,7 +16,7 @@ sha256sums=('SKIP')
 pkgver() {
 	cd "${srcdir}/${_pkgname}"
 
-  cat VERSION
+  ./get_version.sh
 }
 
 build() {

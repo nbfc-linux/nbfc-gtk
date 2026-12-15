@@ -5,5 +5,5 @@ Exec=nbfc-gtk
 Icon=nbfc-gtk
 Terminal=false
 Type=Application
-Categories=System;Hardware;Settings;
+Categories=Settings;HardwareSettings;
 StartupNotify=false

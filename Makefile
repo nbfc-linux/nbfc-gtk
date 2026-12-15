@@ -16,6 +16,8 @@ nbfc-gtk.py: \
 	src/widgets/about_widget.py \
 	src/widgets/service_control_widget.py \
 	src/widgets/basic_config_widget.py \
+	src/widgets/rate_configs_help_widget.py \
+	src/widgets/rate_configs_widget.py \
 	src/widgets/fan_widget.py \
 	src/widgets/fan_control_widget.py \
 	src/widgets/sensor_widget.py \
