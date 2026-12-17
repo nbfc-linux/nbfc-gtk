@@ -2,14 +2,16 @@
 
 pkgname=nbfc-gtk-git
 _pkgname=nbfc-gtk
-pkgver=1.0.0
+pkgver=0
 pkgrel=1
 pkgdesc="Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)"
 arch=('any')
 url="https://github.com/nbfc-linux/nbfc-gtk"
 makedepends=('git')
 depends=('python-gobject' 'gtk4' 'polkit')
-license=('GPL3')
+license=('GPL-3.0-or-later')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
 source=("${_pkgname}::git+${url}.git")
 sha256sums=('SKIP')
 
