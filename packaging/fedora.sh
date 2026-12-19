@@ -1,28 +1,24 @@
 #!/bin/bash
 
-DEST_DIR=/tmp/nbfc-gtk.build
-
 set -e
 
 cd "$(dirname "$0")"
 
-cat /etc/fedora-release || {
-  echo "Not on fedora";
-  exit 1
-}
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *fedora*) ;;
+  *) echo "Not on fedora"; exit 1 ;;
+esac
 
-dnf install -y \
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
+
+dnf install -y --setopt=install_weak_deps=False man-db \
   git \
   make \
   python3 \
-  ruby \
-  rpmbuild
-
-export PATH="$HOME/.local/share/gem/ruby/bin/:$PATH"
-
-type fpm || {
-  gem install --user-install fpm
-}
+  rpm-build
 
 rm -rf nbfc-gtk
 
@@ -34,20 +30,76 @@ VERSION=$(./get_version.sh)
 
 make
 
-make DESTDIR="$DEST_DIR" install
+RPM_TOPDIR=/tmp/nbfc-gtk.rpm
 
-fpm -s dir -t rpm \
-  -n nbfc-gtk \
-  -v "$VERSION" \
-  --license "GPLv3" \
-  --maintainer "Benjamin Abendroth (braph93@gmx.de)" \
-  --description "Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)" \
-  --url "https://github.com/nbfc-linux/nbfc-gtk" \
-  --depends "python3-gobject" \
-  --depends "gtk4" \
-  --depends "polkit" \
-  --prefix / \
-  -C "$DEST_DIR" \
-  usr
+rm -rf "$RPM_TOPDIR"
 
-dnf install -y ./nbfc-gtk-*.rpm
+mkdir -p "$RPM_TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+
+cat > "$RPM_TOPDIR/SPECS/nbfc-gtk.spec" <<'EOF'
+Name:           nbfc-gtk
+Version:        @VERSION@
+Release:        1
+Summary:        Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)
+License:        GPL-3.0-or-later
+URL:            https://github.com/nbfc-linux/nbfc-gtk
+Packager:       Benjamin Abendroth <braph93@gmx.de>
+BuildArch:      noarch
+Requires:       python3-gobject
+Requires:       gtk4
+Requires:       polkit
+
+# fpm parity: fpm wrote no shebang Requires; suppress rpm's auto-generated ones
+%define __script_requires /usr/bin/true
+
+# fpm parity: fpm wrote no desktop-file provides
+%define __desktop_provides /usr/bin/true
+
+%description
+Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)
+
+%install
+rm -rf %{buildroot}
+make -C @SRCDIR@ DESTDIR=%{buildroot} install
+install -Dm644 @SRCDIR@/doc/nbfc-gtk.1 %{buildroot}%{_mandir}/man1/nbfc-gtk.1
+find %{buildroot} -path '*/share/man/*' -type f ! -name '*.gz' -exec gzip -9 -f {} +
+
+%files
+/usr/bin/nbfc-gtk
+/usr/share/applications/nbfc-gtk.desktop
+/usr/share/icons/hicolor/256x256/apps/nbfc-gtk.png
+%{_mandir}/man1/nbfc-gtk.1*
+
+%post
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database %{_datadir}/applications || :
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache %{_datadir}/icons/hicolor || :
+
+%postun
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database %{_datadir}/applications || :
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache %{_datadir}/icons/hicolor || :
+
+%clean
+rm -rf %{buildroot}
+
+EOF
+
+sed -i \
+  -e "s|@SRCDIR@|$PWD|g" \
+  -e "s|@VERSION@|$VERSION|g" \
+  "$RPM_TOPDIR/SPECS/nbfc-gtk.spec"
+
+cat >> "$RPM_TOPDIR/SPECS/nbfc-gtk.spec" <<EOF
+%changelog
+* $(LC_ALL=C date '+%a %b %d %Y') Benjamin Abendroth <braph93@gmx.de> - $VERSION-1
+- Update to $VERSION
+EOF
+
+rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$RPM_TOPDIR/SPECS/nbfc-gtk.spec"
+
+mkdir -p "$OUT_DIR"
+
+cp "$RPM_TOPDIR"/RPMS/*/*.rpm "$OUT_DIR/"
+
+dnf install -y --setopt=tsflags= "$OUT_DIR"/nbfc-gtk-*.rpm
+
+man -w nbfc-gtk >/dev/null 2>&1 || { echo "nbfc-gtk.1 man page not available after install"; exit 1; }
