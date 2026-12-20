@@ -8,7 +8,9 @@ pkgdesc="Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)"
 arch=('any')
 url="https://github.com/nbfc-linux/nbfc-gtk"
 makedepends=('git')
-depends=('python-gobject' 'gtk4' 'polkit')
+# fix(namcap E:missing dependencies): python (stdlib), hicolor-icon-theme
+# (icon theme hierarchy), glib2 (Gio/GLib/GObject typelibs) are runtime deps.
+depends=('python' 'python-gobject' 'gtk4' 'polkit' 'hicolor-icon-theme' 'glib2')
 license=('GPL-3.0-or-later')
 provides=("${_pkgname}")
 conflicts=("${_pkgname}")

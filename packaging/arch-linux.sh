@@ -51,3 +51,5 @@ mkdir -p "$OUT_DIR"
 cp "$PKG" "$OUT_DIR/"
 
 pacman -U --noconfirm "$OUT_DIR/$PKG"
+
+test -x /usr/bin/nbfc-gtk

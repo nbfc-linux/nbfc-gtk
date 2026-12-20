@@ -53,7 +53,9 @@ Packager:       Benjamin Abendroth <braph93@gmx.de>
 BuildArch:      noarch
 Requires:       python3-gobject
 Requires:       gtk4
-Requires:       libglvnd-gles
+# fix(rpmlint E:explicit-lib-dependency libglvnd-gles): dropped the explicit
+# library subpackage require; gtk4 already pulls in the GL/EGL stack
+# (libglvnd-egl, mesa-libEGL), so the require was redundant.
 Requires:       polkit
 
 # fpm parity: fpm wrote no shebang Requires; suppress rpm's auto-generated ones

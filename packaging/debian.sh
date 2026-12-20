@@ -54,6 +54,7 @@ find "$DEST_DIR" -path '*/share/man/*' -type f ! -name '*.gz' -exec gzip -9 -n -
 
 INSTALLED_SIZE=$(find "$DEST_DIR" -type f -not -path "$DEST_DIR/DEBIAN/*" -printf '%s\n' | awk '{s+=$1} END {printf "%d\n", s/1024}')
 
+# fix(lintian E:extended-description-is-empty): provide an extended description
 cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
 Package: nbfc-gtk
 Version: @VERSION@
@@ -65,6 +66,9 @@ Section: python
 Priority: optional
 Homepage: https://github.com/nbfc-linux/nbfc-gtk
 Description: Graphical User Interface (GUI) for NBFC-Linux (Gtk-based)
+ nbfc-gtk is a simple GTK4-based graphical user interface for the Notebook
+ Fan Control daemon (nbfc-linux). It allows monitoring of temperatures and
+ fan speeds and adjusting fan control behavior on Linux notebooks.
 EOF
 
 sed -i \
