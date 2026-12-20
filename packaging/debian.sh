@@ -1,6 +1,7 @@
 #!/bin/bash
 
 set -e
+export DEBIAN_FRONTEND=noninteractive
 
 cd "$(dirname "$0")"
 
@@ -23,11 +24,17 @@ apt install -y --no-install-recommends man-db \
   make \
   python3
 
-rm -rf nbfc-gtk
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+else
+  rm -rf nbfc-gtk
+  git clone https://github.com/nbfc-linux/nbfc-gtk
+  SRC=nbfc-gtk
+fi
 
-git clone https://github.com/nbfc-linux/nbfc-gtk
-
-cd nbfc-gtk
+cd "$SRC"
 
 VERSION=$(./get_version.sh)
 
