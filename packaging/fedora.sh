@@ -53,6 +53,7 @@ Packager:       Benjamin Abendroth <braph93@gmx.de>
 BuildArch:      noarch
 Requires:       python3-gobject
 Requires:       gtk4
+Requires:       libglvnd-gles
 Requires:       polkit
 
 # fpm parity: fpm wrote no shebang Requires; suppress rpm's auto-generated ones
