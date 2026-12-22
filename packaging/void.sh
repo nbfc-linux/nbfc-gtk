@@ -79,10 +79,11 @@ cd void-packages
 ./xbps-src -H /var/cache/xbps/hostdir pkg nbfc-gtk
 
 # Move the built package where build.py picks it up. Only this project's
-# package: the shared cache hostdir may hold packages of other projects.
+# package AND only the version just built: the shared cache hostdir may hold
+# packages of other projects and stale packages of older versions.
 mkdir -p /root/void/packages
 rm -f /root/void/packages/*.xbps
-cp -a /var/cache/xbps/hostdir/binpkgs/nbfc-gtk-*.xbps /root/void/packages/
+cp -a /var/cache/xbps/hostdir/binpkgs/nbfc-gtk-${VERSION}_*.xbps /root/void/packages/
 
 # Prove the package is installable: xbps-install takes package names, not file
 # paths, so index the built package as a local repository and install from it.
