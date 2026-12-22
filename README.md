@@ -10,20 +10,26 @@ Installation
   - Packages is available via the Arch User Repository:
     - `yay -S nbfc-gtk`
   - Or manually:
-    - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.0.0/arch-linux-nbfc-gtk-git-1.0.0-1-any.pkg.tar.zst)
-    - Install package: `pacman -U ./arch-linux-nbfc-gtk-git-1.0.0-1-any.pkg.tar.zst`
+    - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/arch-linux-nbfc-gtk-git-1.1.0-1-any.pkg.tar.zst)
+    - Install package: `pacman -U ./arch-linux-nbfc-gtk-git-1.1.0-1-any.pkg.tar.zst`
+- Void Linux:
+  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/void-nbfc-gtk-1.1.0_1.x86_64.xbps)
+  - Install package: `sudo xbps-rindex -a ./void-nbfc-gtk-1.1.0_1.x86_64.xbps && sudo xbps-install -y -R . void-nbfc-gtk-1.1.0_1.x86_64.xbps`
+- Alpine Linux:
+  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/alpine-nbfc-gtk-1.1.0-r0.apk)
+  - Install package: `sudo apk add --allow-untrusted ./alpine-nbfc-gtk-1.1.0-r0.apk`
 
 - Debian / Ubuntu:
-  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.0.0/debian-nbfc-gtk_1.0.0_amd64.deb)
-  - Install package: `apt install ./debian-nbfc-gtk_1.0.0_amd64.deb`
+  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/ubuntu-resolute-nbfc-gtk_1.1.0_amd64.deb)
+  - Install package: `apt install ./ubuntu-resolute-nbfc-gtk_1.1.0_amd64.deb`
 
 - Fedora:
-  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.0.0/fedora-nbfc-gtk-1.0.0-1.x86_64.rpm)
-  - Install package: `dnf install ./fedora-nbfc-gtk-1.0.0-1.x86_64.rpm`
+  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/fedora-45-nbfc-gtk-1.1.0-1.noarch.rpm)
+  - Install package: `dnf install ./fedora-45-nbfc-gtk-1.1.0-1.noarch.rpm`
 
 - OpenSuse (Tumbleweed)
-  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.0.0/opensuse-nbfc-gtk-1.0.0-1.x86_64.rpm)
-  - Install package: `zypper install ./opensuse-nbfc-gtk-1.0.0-1.x86_64.rpm`
+  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-gtk/releases/download/1.1.0/opensuse-nbfc-gtk-1.1.0-1.noarch.rpm)
+  - Install package: `zypper install ./opensuse-nbfc-gtk-1.1.0-1.noarch.rpm`
 
 - In general:
   - make && sudo make install
