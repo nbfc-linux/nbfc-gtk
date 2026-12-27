@@ -115,9 +115,12 @@ class FanWidget(Gtk.Frame):
     def update_fan_speed(self, *_):
         auto_mode = self.auto_mode_checkbox.get_active()
 
+        # Fire and forget (check=False): this handler runs on every slider
+        # drag event, so skipping the daemon's response is faster. Daemon-
+        # side errors then go unreported.
         if auto_mode:
-            GLOBALS.nbfc_client.set_fan_speed('auto', self.fan_index)
+            GLOBALS.nbfc_client.set_fan_speed('auto', self.fan_index, check=False)
         else:
-            GLOBALS.nbfc_client.set_fan_speed(self.speed_scale.get_value(), self.fan_index)
+            GLOBALS.nbfc_client.set_fan_speed(self.speed_scale.get_value(), self.fan_index, check=False)
 
         self.speed_scale.set_sensitive(not auto_mode)
