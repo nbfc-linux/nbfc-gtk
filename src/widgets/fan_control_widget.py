@@ -9,6 +9,14 @@ class FanControlWidget(Gtk.Box):
         self.timer_id = None
 
         # =====================================================================
+        # Read-Only Notice
+        # =====================================================================
+
+        self.read_only_label = Gtk.Label(label="Service is read-only")
+        self.read_only_label.set_visible(False)
+        self.append(self.read_only_label)
+
+        # =====================================================================
         # Error Widget
         # =====================================================================
 
@@ -55,10 +63,18 @@ class FanControlWidget(Gtk.Box):
             self.error_label.set_visible(False)
         except Exception as e:
             self.scrolled.set_visible(False)
+            self.read_only_label.set_visible(False)
             self.error_label.set_visible(True)
-            self.error_label.set_text(str(e))
-            self.timer_id = None
-            return False
+            # Unreachable daemon: show the tray spec's fixed notice instead
+            # of the raw client error.
+            if 'Is the service running' in str(e):
+                self.error_label.set_text('NBFC-Linux not running')
+            else:
+                self.error_label.set_text(str(e))
+            return True
+
+        # Read-only service: show the notice; the controls stay active.
+        self.read_only_label.set_visible(bool(status.get('ReadOnly', False)))
 
         while len(get_children(self.widgets)) < len(status['Fans']):
             widget = FanWidget()

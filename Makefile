@@ -34,7 +34,7 @@ README.md: .force
 pkgbuilds/nbfc-gtk/PKGBUILD: .force
 	./tools/update_pkgbuild.py pkgbuilds/nbfc-gtk/PKGBUILD.in > pkgbuilds/nbfc-gtk/PKGBUILD
 
-install:
+install: all
 	install -Dm 755 nbfc-gtk.py $(DESTDIR)$(bindir)/nbfc-gtk
 	install -Dm 644 share/applications/nbfc-gtk.desktop $(DESTDIR)$(datadir)/applications/nbfc-gtk.desktop
 	install -Dm 644 share/icons/hicolor/256x256/apps/nbfc-gtk.png $(DESTDIR)$(datadir)/icons/hicolor/256x256/apps/nbfc-gtk.png

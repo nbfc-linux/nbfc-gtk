@@ -182,13 +182,19 @@ class RateConfigDetailsWindow(Gtk.Window):
     # =========================================================================
 
     def save_button_clicked(self, button):
-        selected_config = self.files_combobox.get_selected_item().getKey()
-        GLOBALS.set_model_config(selected_config)
+        try:
+            selected_config = self.files_combobox.get_selected_item().getKey()
+            GLOBALS.set_model_config(selected_config)
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
 
     def apply_button_clicked(self, button):
-        selected_config = self.files_combobox.get_selected_item().getKey()
-        read_only = self.apply_buttons_widget.read_only_checkbox.get_active()
-        GLOBALS.set_model_config_and_restart(selected_config, read_only)
+        try:
+            selected_config = self.files_combobox.get_selected_item().getKey()
+            read_only = self.apply_buttons_widget.read_only_checkbox.get_active()
+            GLOBALS.set_model_config_and_restart(selected_config, read_only)
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
 
 class RateConfigsWidget(Gtk.Box):
     def __init__(self):
@@ -255,10 +261,7 @@ class RateConfigsWidget(Gtk.Box):
         style_provider = Gtk.CssProvider()
         style_provider.load_from_data(css.encode('UTF-8'))
 
-        Gtk.StyleContext.add_provider_for_display(
-            self.get_display(),
-            style_provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        GLib.idle_add(self.register_style_provider, style_provider)
 
         self.warning_label.set_visible(False)
         self.append(self.warning_label)
@@ -299,6 +302,14 @@ class RateConfigsWidget(Gtk.Box):
     # =========================================================================
     # Helper functions
     # =========================================================================
+
+    def register_style_provider(self, style_provider):
+        Gtk.StyleContext.add_provider_for_display(
+            self.get_display(),
+            style_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        return False
 
     def load_rated_configs_list(self):
         try:

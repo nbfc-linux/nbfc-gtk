@@ -154,7 +154,7 @@ class ServiceControlWidget(Gtk.Box):
         self.call_with_log(args)
 
     def service_stop(self):
-        GLOBALS.nbfc_client.stop()
+        self.call_with_log(['nbfc', 'stop'])
 
     # =========================================================================
     # Signal functions

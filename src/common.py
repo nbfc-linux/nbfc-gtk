@@ -59,9 +59,16 @@ def validate_fan_temperature_sources(fan_temperature_sources, fan_count):
               empty if no errors are found.
     '''
 
+    if not isinstance(fan_temperature_sources, list):
+        return ['FanTemperatureSources: Invalid type (expected array)']
+
     errors = []
 
     for i, fan_temperature_source in enumerate(fan_temperature_sources):
+
+        if not isinstance(fan_temperature_source, dict):
+            errors.append('FanTemperatureSources[%d]: Invalid type (expected object)' % i)
+            continue
 
         for err in validate_fan_index(fan_temperature_source, fan_count):
             errors.append('FanTemperatureSources[%d]: %s' % (i, err))
@@ -80,6 +87,9 @@ def validate_fan_temperature_sources(fan_temperature_sources, fan_count):
     return errors
 
 def fix_fan_temperature_source(fan_temperature_source, fan_count):
+    if not isinstance(fan_temperature_source, dict):
+        return None
+
     # =========================================================================
     # Fix FanIndex
     #
@@ -155,6 +165,9 @@ def fix_fan_temperature_sources(fan_temperature_sources, fan_count):
     Returns:
         list: A list of fixed FanTemperatureSource objects.
     '''
+
+    if not isinstance(fan_temperature_sources, list):
+        return []
 
     result = []
 

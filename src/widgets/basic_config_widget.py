@@ -263,7 +263,12 @@ class BasicConfigCoreWidget(Gtk.Box):
         self.configurations_dropdown.set_visible(True)
         self.set_button.set_visible(True)
 
-        configs = GLOBALS.nbfc_client.list_configs()
+        try:
+            configs = GLOBALS.nbfc_client.list_configs()
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
+            return
+
         self.update_configuration_combobox(configs)
 
     def list_recommended_radio_checked(self, _):
@@ -274,7 +279,12 @@ class BasicConfigCoreWidget(Gtk.Box):
         self.configurations_dropdown.set_visible(True)
         self.set_button.set_visible(True)
 
-        configs = GLOBALS.nbfc_client.recommended_configs()
+        try:
+            configs = GLOBALS.nbfc_client.recommended_configs()
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
+            return
+
         self.update_configuration_combobox(configs)
 
     def custom_file_radio_checked(self, _):

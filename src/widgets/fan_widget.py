@@ -89,7 +89,8 @@ class FanWidget(Gtk.Frame):
 
     def update(self, fan_index, fan_data):
         self.fan_index = fan_index
-        self.name_label.set_text(fan_data['Name'])
+        # Tray spec row label: fan index + name, capped at 20 characters.
+        self.name_label.set_text(('#%d %s' % (fan_index, fan_data['Name']))[:20])
         self.temperature_label.set_text(f'{fan_data["Temperature"]:.2f}')
         self.auto_mode_label.set_text(str(fan_data['AutoMode']))
         self.critical_label.set_text(str(fan_data['Critical']))
@@ -102,7 +103,9 @@ class FanWidget(Gtk.Frame):
         self.speed_scale.handler_block_by_func(self.update_fan_speed)
 
         self.auto_mode_checkbox.set_active(fan_data['AutoMode'])
-        self.speed_scale.set_value(int(fan_data['RequestedSpeed']))
+        # Daemon status may deliver fractional speeds; round and clamp to
+        # the integer 0..100 slider range before setting the value.
+        self.speed_scale.set_value(max(0, min(100, round(float(fan_data['RequestedSpeed'])))))
 
         # Unblock signals after update
         self.auto_mode_checkbox.handler_unblock_by_func(self.update_fan_speed)
@@ -112,7 +115,15 @@ class FanWidget(Gtk.Frame):
     # Signal functions
     # =========================================================================
 
-    def update_fan_speed(self, *_):
+    def update_fan_speed(self, widget, *_):
+        # Volume-control logic (tray spec): a slider change while auto is on
+        # turns auto off and sends the value manually. The checkbox handler is
+        # blocked for the programmatic toggle so the drag is the only request.
+        if widget is self.speed_scale and self.auto_mode_checkbox.get_active():
+            self.auto_mode_checkbox.handler_block_by_func(self.update_fan_speed)
+            self.auto_mode_checkbox.set_active(False)
+            self.auto_mode_checkbox.handler_unblock_by_func(self.update_fan_speed)
+
         auto_mode = self.auto_mode_checkbox.get_active()
 
         # Fire and forget (check=False): this handler runs on every slider
@@ -121,6 +132,7 @@ class FanWidget(Gtk.Frame):
         if auto_mode:
             GLOBALS.nbfc_client.set_fan_speed('auto', self.fan_index, check=False)
         else:
-            GLOBALS.nbfc_client.set_fan_speed(self.speed_scale.get_value(), self.fan_index, check=False)
-
-        self.speed_scale.set_sensitive(not auto_mode)
+            # Gtk.Scale values are floats; send the client an integer in
+            # 0..100 only. The handler still runs on every drag tick.
+            speed = max(0, min(100, int(round(self.speed_scale.get_value()))))
+            GLOBALS.nbfc_client.set_fan_speed(speed, self.fan_index, check=False)

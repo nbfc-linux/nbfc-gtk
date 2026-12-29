@@ -110,7 +110,7 @@ class SensorsWidget(Gtk.Box):
 
         errors = validate_fan_temperature_sources(
             fan_temperature_sources,
-            len(model_config['FanConfigurations']))
+            len(model_config.get('FanConfigurations', [])))
 
         if errors and not fix_errors:
             self.error_widget.set_visible(True)
@@ -123,7 +123,7 @@ class SensorsWidget(Gtk.Box):
         elif errors and fix_errors:
             fan_temperature_sources = fix_fan_temperature_sources(
                 fan_temperature_sources,
-                len(model_config['FanConfigurations']))
+                len(model_config.get('FanConfigurations', [])))
 
         self.error_widget.set_visible(False)
         self.main_widget.set_visible(True)
@@ -132,11 +132,11 @@ class SensorsWidget(Gtk.Box):
         # Add widgets to self.tab_widget
         # =====================================================================
 
-        while self.notebook.get_n_pages() < len(model_config['FanConfigurations']):
+        while self.notebook.get_n_pages() < len(model_config.get('FanConfigurations', [])):
             widget = SensorWidget()
             self.notebook.append_page(widget, Gtk.Label())
 
-        while self.notebook.get_n_pages() > len(model_config['FanConfigurations']):
+        while self.notebook.get_n_pages() > len(model_config.get('FanConfigurations', [])):
             last = self.notebook.get_n_pages() - 1
             self.notebook.remove_page(last)
 
@@ -144,7 +144,7 @@ class SensorsWidget(Gtk.Box):
         # Set fan names to tabs
         # =====================================================================
 
-        for i, fan_config in enumerate(model_config['FanConfigurations']):
+        for i, fan_config in enumerate(model_config.get('FanConfigurations', [])):
             widget = self.notebook.get_nth_page(i)
             self.notebook.set_tab_label(widget, Gtk.Label(label=fan_config.get('FanDisplayName', 'Fan #%d' % i)))
             widget.set_available_sensors(available_sensors)
